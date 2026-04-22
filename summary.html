@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+ <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+  </style>
+<body>
+
+    <div class="container">
+        <h2>Order Summary</h2>
+        <p id="summary"></p>
+    </div>
+
+    
+    <script>
+    
+    function getCookie(name) {
+        let cookies = document.cookie.split("; ");
+        for (let c of cookies) {
+            let [key, value] = c.split("=");
+            if (key === name) {
+                return decodeURIComponent(value);
+            }
+        }
+        
+        return "";
+}
+//let name = getCookie("name");
+let name = localStorage.getItem("name");
+let productData = localStorage.getItem("product");
+let quantity = localStorage.getItem("quantity");
+let pickup = localStorage.getItem("pickup");
+let address = localStorage.getItem("address");
+
+let productName = "";
+let price = 0;
+
+
+if (productData) {
+    let parts = productData.split("-");
+    productName = parts[0];
+    price = parseInt(parts[1]);
+}
+
+let total = price * quantity;
+
+let output = `
+Name: ${name} <br>
+Product: ${productName} <br>
+Quantity: ${quantity} <br>
+Total: PHP ${total} <br>
+Pickup: ${pickup} <br>
+`;
+
+if (pickup === "Delivery") {
+    output += `Address: ${address} <br>`;
+}
+
+output += "<br>Thank you for buying our product, ma'am/sir!";
+
+document.getElementById("summary").innerHTML = output;
+
+</script>
+
+</body>
+</html>

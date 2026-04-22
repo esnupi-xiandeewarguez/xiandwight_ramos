@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pre-Order Form</title>
+  <style>
+    
+    p {
+        font-size: 17px;
+        text-align: justify;
+    }
+    
+    body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms {
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Science Project Pre-Order</h2>
+  <p> Our Science Project which is called the Triple B: Bye, Bai, Blockage is about early detection
+    of clogged drains to prevent stagnant water and to avoid making it a breeding ground
+    for harmful bacteria and insects.</p>
+
+  <!-- Error Message Area -->
+  <div id="errorMsg" class="error"></div>
+
+  <form onsubmit="return handleOrder()">
+    
+    <label>Name:</label>
+    <input type="text" id="name">
+
+    <label>Product:</label>
+    <select id="variant">
+        <option value="">Select</option>
+        <option value="Household-2000">For household use only (2000 PHP)</option>
+        <option value="Canals-3000">For canals (3000 PHP)</option>
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity">
+
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+    <br><br>
+
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+
+  </form>
+</div>
+
+<script>
+
+  // COOKIE FUNCTIONS
+  function setCookie(name, value, maxAge) {
+    document.cookie = name + "=" + encodeURIComponent(value) + "; max-age=" + maxAge + "; path=/";
+}
+
+  function getCookie(name) {
+    let cookies = document.cookie.split("; ");
+    for (let c of cookies) {
+      let [key, value] = c.split("=");
+      if (key === name) {
+        return decodeURIComponent(value);
+      }
+    }
+    return "";
+}
+  function deleteCookie(name) {
+    document.cookie = name + "=; max-age=0; path=/";
+}
+
+// VALIDATION FUNCTION
+function validateForm(name, variant, quantity, pickup, address, terms) {
+  let errors = [];
+  
+  if (!name) errors.push("Customer name");
+  if (!variant) errors.push("Product");
+  if (!quantity || quantity <= 0) errors.push("Quantity must be greater than 0");
+  if (!pickup) errors.push("Pickup method");
+  if (!terms) errors.push("You must accept terms");
+  
+  if (pickup === "Delivery" && !address) {
+    errors.push("Address is required for delivery");
+}
+return errors;
+}
+
+// MAIN SUBMIT HANDLER
+  function handleOrder() {
+    document.getElementById("errorMsg").innerHTML = "";
+    let errorDiv = document.getElementById("errorMsg");
+    errorDiv.innerHTML = "";
+
+let name = document.getElementById("name").value.trim();
+let variant = document.getElementById("variant").value;
+let quantity = document.getElementById("quantity").value;
+let pickup = document.getElementById("pickup").value;
+let address = document.getElementById("address").value.trim();
+let terms = document.getElementById("terms").checked;
+
+let errors = validateForm(name, variant, quantity, pickup, address, terms);
+
+if (errors.length > 0) {
+  errorDiv.innerHTML = "The following fields shouldn't be empty:<br>" + errors.join("<br>");
+  return false;
+}
+
+//setCookie("name", name, 864000); 
+localStorage.setItem("name", name);
+localStorage.setItem("product", variant);
+localStorage.setItem("quantity", quantity);
+localStorage.setItem("pickup", pickup);
+localStorage.setItem("address", address);
+
+window.location.href = "summary.html";
+return false;
+}
+
+  // LOAD PREVIOUS ORDER
+  function loadPreviousOrder() {
+    let name = getCookie("customerName");
+    let product = localStorage.getItem("product");
+    let quantity = localStorage.getItem("quantity");
+    let pickup = localStorage.getItem("pickup");
+    let address = localStorage.getItem("address");
+    
+    if (!name && !product) {
+      document.getElementById("errorMsg").innerHTML = "No previous order data";
+      return;
+    }
+    
+    document.getElementById("name").value = name;
+    document.getElementById("variant").value = product;
+    document.getElementById("quantity").value = quantity;
+    document.getElementById("pickup").value = pickup;
+    document.getElementById("address").value = address;
+    }
+</script>
+  
+
+</body>
+</html>
